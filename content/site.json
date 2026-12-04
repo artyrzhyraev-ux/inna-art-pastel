@@ -1,0 +1,22 @@
+{
+  "name": "Inna Art Pastel",
+  "url": "https://innaartpastel.store",
+  "email": "hello@innaartpastel.store",
+  "artist": "Inna",
+  "reply_days": 2,
+  "home_selected": [
+    "landscape",
+    "crimson-autumn",
+    "island-of-calm",
+    "melody-of-the-summer-meadow",
+    "fantasy",
+    "winter-night",
+    "waterfall-1",
+    "autumn-by-the-mountains"
+  ],
+  "social": {
+    "instagram": "",
+    "facebook": ""
+  },
+  "form_email": "innaartpastel@gmail.com"
+}

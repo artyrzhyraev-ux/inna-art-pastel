@@ -1,0 +1,74 @@
+name: Build & deploy
+
+# Builds the site from this (private) repository.
+# - If the secret SITE_DEPLOY_TOKEN is set, the built site is pushed to the public
+#   repository <owner>/<SITE_REPO> (default: inna-art-pastel-site), which serves it with
+#   GitHub Pages at innaartpastel.store. Source code and original photos stay private.
+# - Without the token it falls back to publishing GitHub Pages from this repository.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.mode.outputs.mode }}
+    env:
+      TOKEN: ${{ secrets.SITE_DEPLOY_TOKEN }}
+      SITE_REPO: ${{ vars.SITE_REPO || 'inna-art-pastel-site' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install Pillow
+      - uses: actions/cache@v4
+        with:
+          path: .cache/img
+          key: img-${{ hashFiles('images/originals/**', 'scripts/**') }}
+          restore-keys: img-
+      - name: Build site
+        run: NOINDEX=${{ vars.NOINDEX || '0' }} python3 scripts/build.py
+      - id: mode
+        run: echo "mode=$([ -n "$TOKEN" ] && echo repo || echo pages)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish built site to the public site repository
+        if: steps.mode.outputs.mode == 'repo'
+        run: |
+          cd dist
+          git init -q -b main
+          git config user.name "site-bot"
+          git config user.email "site-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Site build from ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${{ github.repository_owner }}/${SITE_REPO}.git" HEAD:main
+          echo "Published to ${{ github.repository_owner }}/${SITE_REPO}"
+
+      - name: Upload Pages artifact
+        if: steps.mode.outputs.mode == 'pages'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.mode == 'pages'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

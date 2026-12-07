@@ -597,7 +597,7 @@ def pages_info():
 <h2>Your rights</h2>
 <p>You can ask what data we hold about you, have it corrected or deleted by writing to <a class="link" href="mailto:{SITE['email']}">{SITE['email']}</a>.</p>
 <h2>Hosting</h2>
-<p>The site is hosted on GitHub Pages; the domain is registered with Namecheap. GitHub keeps standard technical logs (such as IP address) for security. Messages from the contact form are delivered by email through the FormSubmit service.</p>
+<p>The site is hosted on GitHub Pages; the domain is registered with Namecheap. GitHub keeps standard technical logs (such as IP address) for security. Messages from the contact form are delivered by email through the Web3Forms service.</p>
 <p class="muted">Last updated: {datetime.date.today():%d %B %Y}.</p>""",
             "Privacy policy of the Inna Art Pastel website.")
     else:
@@ -623,7 +623,7 @@ def pages_info():
 <h2>Ваші права</h2>
 <p>Ви можете дізнатися, які дані про вас зберігаються, виправити чи видалити їх, написавши на <a class="link" href="mailto:{SITE['email']}">{SITE['email']}</a>.</p>
 <h2>Хостинг</h2>
-<p>Сайт розміщено на GitHub Pages, домен зареєстровано в Namecheap. GitHub зберігає стандартні технічні журнали (наприклад, IP-адресу) з міркувань безпеки. Повідомлення з форми доставляються на пошту через сервіс FormSubmit.</p>
+<p>Сайт розміщено на GitHub Pages, домен зареєстровано в Namecheap. GitHub зберігає стандартні технічні журнали (наприклад, IP-адресу) з міркувань безпеки. Повідомлення з форми доставляються на пошту через сервіс Web3Forms.</p>
 <p class="muted">Оновлено: {datetime.date.today():%d.%m.%Y}.</p>""",
             "Політика конфіденційності сайту Inna Art Pastel.")
     if L == "en":

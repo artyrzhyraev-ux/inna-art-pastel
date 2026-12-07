@@ -67,6 +67,14 @@ the build stops and the live site stays as it was — see the red ❌ in the **A
 
 Sizes are **height × width** in cm. The Ukrainian version lives under `/uk/` and uses `title_ua`, `description_ua`, and `title_ua` / `intro_ua` of collections.
 
+## Pinterest
+
+- `images/pins/{slug}.jpg` — ready-made Pinterest pins (1000 × 1500). They are published at `/pins/{slug}.jpg`
+  and used by the “Save to Pinterest” button on every painting page and by the bulk-upload CSV.
+- `pinterest/pins.csv` — Pinterest bulk-upload file (Settings → Bulk create Pins). Regenerate with
+  `python3 scripts/pinterest_csv.py --start YYYY-MM-DD`.
+- Website claim: put Pinterest's verification code into `pinterest_verify` in `content/site.json`.
+
 ## Setup (once)
 
 - GitHub → Settings → Pages → Source: **GitHub Actions**. Custom domain: `innaartpastel.store`, tick **Enforce HTTPS**.

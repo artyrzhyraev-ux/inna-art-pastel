@@ -223,7 +223,7 @@ def layout(path, title, desc, body, og_image=None, og_type="website", jsonld=Non
         alts = "".join(f'<link rel="alternate" hreflang="{lg}" href="{abs_url(PREFIX[lg] + path)}">' for lg in LANGS)
         alts += f'<link rel="alternate" hreflang="x-default" href="{abs_url(path)}">'
     soc = SITE.get("social", {})
-    follow = "".join(f'<li><a href="{E(soc[k])}" rel="noopener" target="_blank">{k.title()}</a></li>' for k in ("instagram", "facebook") if soc.get(k))
+    follow = "".join(f'<li><a href="{E(soc[k])}" rel="noopener" target="_blank">{k.title()}</a></li>' for k in ("instagram", "facebook", "pinterest") if soc.get(k))
     follow += f'<li><a href="mailto:{SITE["email"]}">{SITE["email"]}</a></li>'
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
     robots = '<meta name="robots" content="noindex,nofollow">' if NOINDEX else ""
@@ -238,6 +238,7 @@ def layout(path, title, desc, body, og_image=None, og_type="website", jsonld=Non
 <link rel="canonical" href="{canon}">
 {alts}
 {robots}
+{f'<meta name="p:domain_verify" content="{E(SITE["pinterest_verify"])}">' if SITE.get("pinterest_verify") else ""}
 <meta property="og:site_name" content="{SITE['name']}">
 <meta property="og:locale" content="{tr('en_US', 'uk_UA')}">
 <meta property="og:title" content="{E(title)}">
@@ -406,6 +407,18 @@ def page_collections():
         write(f"/collections/{c['slug']}/", layout(f"/collections/{c['slug']}/", tr(f"{c['title']} — Original Soft Pastel Paintings | {SITE['name']}", f"{ct(c)} — картини сухою пастеллю | {SITE['name']}"),
             f"{ci(c)} " + tr(f"{len(items)} original soft pastel paintings by {artist()}.", f"Оригінальних картин від Інни: {len(items)}."), body, og_image=IMG[c['cover']]['og'], active="/collections/"))
 
+def pin_btn(p):
+    from urllib.parse import quote
+    s = p["slug"]
+    media = abs_url(f"/pins/{s}.jpg") if os.path.exists(os.path.join(ROOT, "images", "pins", f"{s}.jpg")) else abs_url(IMG[s]["og"])
+    desc = f"{p['title']} — original soft pastel painting by Inna Art Pastel"
+    href = ("https://www.pinterest.com/pin/create/button/?url=" + quote(abs_url(f"/paintings/{s}/"), safe="")
+            + "&media=" + quote(media, safe="") + "&description=" + quote(desc, safe=""))
+    return (f'<p class="pin-save"><a class="pin-btn" href="{E(href)}" target="_blank" rel="noopener" '
+            f'aria-label="{tr("Save to Pinterest", "Зберегти в Pinterest")}">'
+            '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2C6.5 2 2 6.5 2 12c0 4.2 2.6 7.8 6.3 9.3-.1-.8-.2-2 0-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.5 1.8-2.5.9 0 1.3.7 1.3 1.5 0 .9-.6 2.2-.9 3.4-.2 1 .5 1.9 1.6 1.9 1.9 0 3.3-2 3.3-4.9 0-2.6-1.8-4.4-4.5-4.4-3 0-4.8 2.3-4.8 4.6 0 .9.4 1.9.8 2.4.1.1.1.2.1.3l-.3 1.2c0 .2-.2.3-.4.2-1.4-.6-2.2-2.6-2.2-4.2 0-3.4 2.5-6.6 7.2-6.6 3.8 0 6.7 2.7 6.7 6.3 0 3.8-2.4 6.8-5.7 6.8-1.1 0-2.2-.6-2.5-1.3l-.7 2.6c-.2 1-.9 2.2-1.4 2.9 1 .3 2.1.5 3.3.5 5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg>'
+            f'<span>{tr("Save to Pinterest", "Зберегти в Pinterest")}</span></a></p>')
+
 def page_painting(p):
     s = p["slug"]; im = IMG[s]; c = COLL[p["collection"]]; st = p.get("status", "available")
     views = [(tr("Full view", "Повністю"), "main", im["main"], alt(p)),
@@ -452,6 +465,7 @@ def page_painting(p):
 <p class="desc">{E(pd(p))}</p>
 <table class="specs">{specs}</table>
 {price_box}
+{pin_btn(p)}
 <ul class="why">
 <li>{tr('Original painting, hand-made and signed — not a print', 'Оригінальна картина, створена вручну й підписана — не друк')}</li>
 <li>{tr('Packed flat between rigid boards for safe delivery', 'Пакується пласко між жорсткими листами для безпечної доставки')}</li>
@@ -608,6 +622,9 @@ def pages_info():
 def static_files():
     for d in ("css", "js", "fonts"):
         shutil.copytree(os.path.join(ROOT, "src", d), os.path.join(DIST, d), dirs_exist_ok=True)
+    pins = os.path.join(ROOT, "images", "pins")  # ready-made Pinterest pins, 1000x1500
+    if os.path.isdir(pins):
+        shutil.copytree(pins, os.path.join(DIST, "pins"), dirs_exist_ok=True)
     if os.environ.get("HOSTING") == "cpanel":  # Namecheap/cPanel: ship PHP handler + .htaccess
         for f in os.listdir(os.path.join(ROOT, "php")):
             shutil.copy2(os.path.join(ROOT, "php", f), os.path.join(DIST, f))

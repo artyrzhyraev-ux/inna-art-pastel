@@ -516,6 +516,23 @@ def page_about():
     write("/about/", layout("/about/", tr(f"About {artist()} — Soft Pastel Artist | {SITE['name']}", f"Про Інну — художниця, суха пастель | {SITE['name']}"),
         tr(f"{artist()} paints original landscapes in dry soft pastel. Learn about the artist and her materials.", "Інна малює оригінальні пейзажі сухою пастеллю. Про авторку та її матеріали."), body, active="/about/"))
 
+def form_open(msg_tpl):
+    """Contact form start tag + hidden fields. Web3Forms when an access key is set, else FormSubmit."""
+    nxt = f"{SITE_URL}{PREFIX[L]}/thank-you/"
+    nm = SITE["name"]
+    subj = f"{tr('New enquiry from', 'Новий запит з сайту')} {SITE['name']}{' (UA)' if L == 'uk' else ''}"
+    if SITE.get("web3forms_key"):
+        return (f'<form class="form" method="post" action="https://api.web3forms.com/submit" data-contact data-msg="{E(msg_tpl)}">'
+                f'<input type="hidden" name="access_key" value="{E(SITE["web3forms_key"])}">'
+                f'<input type="hidden" name="subject" value="{E(subj)}">'
+                f'<input type="hidden" name="from_name" value="{SITE["name"]} website">'
+                f'<input type="hidden" name="redirect" value="{nxt}">')
+    return (f'<form class="form" method="post" action="https://formsubmit.co/{SITE.get("form_email") or SITE["email"]}" data-contact data-msg="{E(msg_tpl)}">'
+            f'<input type="hidden" name="_subject" value="{E(subj)}">'
+            f'<input type="hidden" name="_next" value="{nxt}">'
+            '<input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false">'
+            f'<input type="hidden" name="_autoresponse" value="{E(tr(f"Thank you for your message! {artist()} will reply within {days()}. — {SITE['name']}", f"Дякуємо за повідомлення! Інна відповість протягом {days()}. — {SITE['name']}"))}">')
+
 def page_contact():
     pj = {p["slug"]: {"title": pt(p), "size": size_txt(p) + yr(p), "thumb": [x for (fm, w), x in IMG[p["slug"]]["main"].items() if fm == "webp"][0]} for p in P}
     soc = SITE.get("social", {})
@@ -530,12 +547,7 @@ def page_contact():
 {f'<ul style="list-style:none;padding:0">{socl}</ul>' if socl else ''}
 <ul class="why" style="margin-top:28px"><li>{tr('Price and shipping quote for your country', 'Ціна й вартість доставки у вашу країну')}</li><li>{tr("Extra photos or a short video on request", "Додаткові фото чи коротке відео на прохання")}</li><li>{tr("Help choosing a painting as a gift", "Допомога з вибором картини в подарунок")}</li></ul>
 </div>
-<form class="form" method="post" action="https://formsubmit.co/{SITE.get('form_email') or SITE['email']}" data-contact data-msg="{E(msg_tpl)}">
-<input type="hidden" name="_subject" value="{tr('New enquiry from', 'Новий запит з сайту')} {SITE['name']}{' (UA)' if L == 'uk' else ''}">
-<input type="hidden" name="_next" value="{SITE_URL}{PREFIX[L]}/thank-you/">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_captcha" value="false">
-<input type="hidden" name="_autoresponse" value="{tr(f"Thank you for your message! {artist()} will reply within {days()}. — {SITE['name']}, {SITE_URL}", f"Дякуємо за повідомлення! Інна відповість протягом {days()}. — {SITE['name']}, {SITE_URL}/uk/")}">
+{form_open(msg_tpl)}
 <div class="alert" hidden>{tr(f"Sorry, the message could not be sent. Please check the fields and try again, or email {SITE['email']}.", f"На жаль, повідомлення не надіслано. Перевірте поля й спробуйте ще раз або напишіть на {SITE['email']}.")}</div>
 <div class="chosen"><img alt="" width="64" height="64"><div><strong></strong><br><span class="muted"></span></div></div>
 <div class="row2"><div class="field"><label for="f-name">{tr('Name', 'Ім’я')}</label><input id="f-name" name="name" autocomplete="name" required maxlength="100"></div>
@@ -543,7 +555,7 @@ def page_contact():
 <div class="row2"><div class="field"><label for="f-painting">{tr('Painting', 'Картина')}</label><input id="f-painting" name="painting" maxlength="150" placeholder="{tr('Optional', 'Необов’язково')}"></div>
 <div class="field"><label for="f-country">{tr('Country (for shipping)', 'Країна / місто (для доставки)')}</label><input id="f-country" name="country" autocomplete="country-name" maxlength="80"></div></div>
 <div class="field"><label for="f-message">{tr('Message', 'Повідомлення')}</label><textarea id="f-message" name="message" required maxlength="5000"></textarea></div>
-<div class="hp" aria-hidden="true"><label for="f-website">Leave empty</label><input id="f-website" name="_honey" tabindex="-1" autocomplete="off"></div>
+<div class="hp" aria-hidden="true"><label for="f-website">Leave empty</label><input id="f-website" name="{'botcheck' if SITE.get('web3forms_key') else '_honey'}" tabindex="-1" autocomplete="off"></div>
 <button class="btn block" type="submit">{tr('Send message', 'Надіслати')}</button>
 <p class="consent">{tr(f"By sending this form you agree that {artist()} will use your name, email and message to reply to you. See the", "Надсилаючи форму, ви погоджуєтеся, що Інна використає ваше ім’я, email і повідомлення, щоб відповісти вам. Див.")} <a class="link" href="{u('/privacy/')}">{tr('privacy policy', 'політику конфіденційності')}</a>.</p>
 </form>
